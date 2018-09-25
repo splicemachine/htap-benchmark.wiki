@@ -9,7 +9,7 @@ To get started, register for your standalone copy of Splice Machine [here](https
 A convenient location for installation of Splice Machine is `/usr/local/splicemachine`. For example: 
 ````bash
 $ mkdir /usr/local/splicemachine
-$ tar -xf SPLICEMACHINE-2.7.0.1815.standalone.tar -C /usr/local
+$ tar -xf SPLICEMACHINE-2.7.0.1835.standalone.tar -C /usr/local/splicemachine --strip-components=1
 ````
 
 The remainder of this quick start assumes you'll be using this location. You'll need to adjust some of the paths used in the scripts and instructions that follow if you choose a different location. 
