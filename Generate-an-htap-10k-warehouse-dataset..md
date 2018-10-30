@@ -1,5 +1,3 @@
-# Generate an htap-10k warehouse dataset. 
-
 Many data stores for big data analytics or HTAP include utilities and APIs for rapid loading of data. Splice Machine includes utilities for rapidly loading CSV files in standard and compressed formats in addition to utilities for loading from HDFS and APIs for streaming interfaces such as Kafka. 
 
 The scripts here create and load an htap-10k (10,000 warehouses) data set for CH-benCHmark by first creating CSV files and then loading into Splice Machine via the IMPORT_DATA system utility. 
