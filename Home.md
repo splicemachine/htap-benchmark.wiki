@@ -4,12 +4,12 @@ Welcome! This quick start is designed to get you up and running CH-benCHmark wit
 It assumes you're going to start with a local copy of Splice Machine to get OLTP-Bench set up and working. Once that's in place you can review the scripts and parameters and begin exploring the opportunities for HTAP on Splice Machine either in a cluster or on the Splice Machine cloud. 
 
 ## Get started with a standalone copy of Splice Machine
-To get started, register for your standalone copy of Splice Machine [here](https://www.splicemachine.com/get-started/download/) and follow the setup process [here](https://github.com/splicemachine/spliceengine/blob/branch-2.7/platforms/std/docs/STD-installation.md). For the the exact version, use this [latest release](https://s3.amazonaws.com/splice-releases/2.7.0.1835/standalone/SPLICEMACHINE-2.7.0.1835.standalone.tar.gz) of the Splice Machine Standalone Community Edition. 
+To get started, register and download your standalone copy of Splice Machine [here](https://www.splicemachine.com/get-started/download/) and follow the setup process [here](https://github.com/splicemachine/spliceengine/blob/branch-2.7/platforms/std/docs/STD-installation.md). 
 
 A convenient location for installation of Splice Machine is `/usr/local/splicemachine`. For example: 
 ````bash
 $ mkdir /usr/local/splicemachine
-$ tar -xf SPLICEMACHINE-2.7.0.1835.standalone.tar -C /usr/local/splicemachine --strip-components=1
+$ tar -xf SPLICEMACHINE-2.7.0.1815.standalone.tar -C /usr/local/splicemachine --strip-components=1
 ````
 
 The remainder of this quick start assumes you'll be using this location. You'll need to adjust some of the paths used in the scripts and instructions that follow if you choose a different location. 
@@ -96,17 +96,18 @@ $ ./drop-htap.sh
 Go through the load and execute processes again for more results. 
 
 ## Try different configurations
-We've included data sets in the S3 bucket for 2, 25, 250, and 1000 warehouses. 
+We've included data sets in the S3 bucket for 2, 25, 250, 1,000 and 10,000 warehouses. 
 
 ````bash
 $ aws s3 ls s3://splice-benchmark-data/flat/HTAP/
                            PRE htap-1000/
+                           PRE htap-10k/
                            PRE htap-2/
                            PRE htap-25/
                            PRE htap-250/
 ````
 
-It won't be practical to run the data sets for 250 and 1000 on a single machine. For these a 4 node cluster or the Splice Machine cloud is recommended. 
+It won't be practical to run the data sets larger than htap-25 on a single machine. For these a 4 node cluster or the Splice Machine cloud is recommended. 
 Also, check out the configuration files, `~/htap-benchmark/config/htap_config_splicemachine_[1-4].xml`. These control the parameters used in the benchmark run including the number of workers, the time of the run, and the mix of the workload. For more information on additional command options and configuration file parameters in OLTP-Bench, visit the [OLTP-Bench Quick Start](https://github.com/oltpbenchmark/oltpbench/wiki/Quickstart). 
 
 Some additional command line options and configuration file parameters we found useful: 
@@ -127,7 +128,7 @@ Example:
 
 In the future we will look for opportunities to provide our enhancements back to the original project, but for now, here is a quick summary of some of the changes:
 
-* Database creation and loading from scripts: OLTP-Bench includes options to create and load the database through the framework. For expediency we generated sample data sets for you and saved them on AWS S3 as this is a time consuming process. Most big data stores like Splice Machine have high throughput pathways for loading data including direct data load from flat files (.csv) as well as parallel loading from hdfs. If you are planning to run benchmarks based on the htap-1000 data set we suggest that you first import from S3 to hdfs and modify the load script to read from this location. Splice Machine includes a rich set of import system utilities and the import_data routine can utilize a flat file or hdfs store directly. In the future we will look at adding an ability for the oltpbench data loader to first write the datafiles to either the file system or hdfs and then import into the database or mount as an external table. 
+* Database creation and loading from scripts: OLTP-Bench includes options to create and load the database through the framework. For expediency we generated sample data sets for you and saved them on AWS S3 as this is a time consuming process. Most big data stores like Splice Machine have high throughput pathways for loading data including direct data load from flat files (.csv) as well as parallel loading from bzip2 compressed files or hdfs. If you are planning to run benchmarks based on the htap-1000 or htap-10k data sets we suggest that you first import from S3 to your local files system or hdfs and modify the load script to read from this location. Splice Machine includes a rich set of import system utilities and the import_data routine can utilize CSV files, bzip2 compressed CSV files or hdfs store directly. In the [gen-htap-10k](https://github.com/splicemachine/htap-benchmark/tree/master/quickstart/gen-htap-10k) folder you will find example scripts that can generate CSV datasets which you can subsequently save to the file system or hdfs and then import into the database or mount as an external table. 
 
 * Stored foreign keys between the *H* and *C* tables: the CH-benCHmark implementation in OLTP-Bench utilizes a computed foreign key for the nation key and supplier key from the *C* tables to the *H* tables. While this was done to keep the TPC-C implementation pure in OLTP-Bench, we don't feel it's representative of how foreign keys are stored in actual applications and won't take advantage of the performance enhancements and parallelism possible with stored foreign keys. We used the same formula for the keys used in the OLTP-Bench CH-benCHmark implementation and added the requisit fields to the tpcc tables. We did not update other database DDLs and dialect files for the built-in create or loader functions to support these changes at this time. 
 
